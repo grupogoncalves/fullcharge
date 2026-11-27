@@ -21,6 +21,39 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <style>
+        .fc-auto-config{background:#f6faff;border:1px solid #bfdbfe;border-radius:12px;padding:17px;margin:0 0 20px}
+        .fc-auto-config-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+        .fc-auto-config-top strong{color:#001f40;font-size:.93rem}
+        .fc-auto-config-top p{margin:5px 0 10px;color:#475569;font-size:.79rem}
+        .fc-auto-enable{display:inline-flex;align-items:center;gap:8px;color:#001f40;font-weight:700;font-size:.78rem;white-space:nowrap;text-transform:none;letter-spacing:0}
+        .fc-auto-enable input{width:17px;height:17px;accent-color:#0056ff}
+        .fc-auto-settings{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+        .fc-auto-settings label{max-width:300px;flex:1;min-width:185px;text-transform:none;letter-spacing:0;color:#475569;font-size:.77rem}
+        .fc-auto-settings label input{margin-top:5px;max-width:115px;padding:7px 9px}
+        .fc-auto-result{display:flex;flex-direction:column;gap:2px;color:#334155;font-size:.76rem}
+        .fc-auto-result strong{font-size:1.07rem;color:#0056ff}
+        .fc-auto-refresh{padding:9px 12px;border:1px solid #93c5fd;border-radius:8px;background:white;color:#0056ff;font-weight:750;cursor:pointer;font-size:.76rem}
+        .fc-auto-note{display:block;margin-top:13px;font-size:.73rem;line-height:1.5;color:#64748b}
+        .fc-auto-distance-slot{margin-top:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px}
+        .fc-auto-distance-slot label{font-size:.69rem;letter-spacing:0;text-transform:none;color:#0f3466;display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .fc-auto-distance-slot input{max-width:82px;padding:5px 8px;font-size:.82rem}
+        .fc-auto-distance-slot small{font-size:.65rem;color:#64748b;display:block;margin-top:5px}
+        .fc-auto-distance-slot .fc-auto-distance-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+        .fc-auto-distance-slot .fc-auto-distance-list label{display:flex;gap:6px;justify-content:space-between;align-items:center;min-width:0}
+        .fc-auto-distance-slot .fc-auto-distance-list label span{font-size:.69rem;white-space:nowrap}
+        .fc-auto-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;margin-top:12px}
+        .fc-auto-group{border:1px solid #bfdbfe;border-radius:10px;background:white;padding:12px;display:flex;gap:8px;flex-direction:column}
+        .fc-auto-group-title{font-weight:750;font-size:.8rem;color:#0f3466}
+        .fc-auto-group-info{font-size:.69rem;color:#64748b;line-height:1.45}
+        .fc-auto-group-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
+        .fc-auto-group-bottom strong{color:#0056ff;font-size:.9rem}
+        .fc-auto-group-bottom button{border:1px solid #bfdbfe;background:#eff6ff;border-radius:7px;padding:5px 9px;color:#0056ff;font-size:.7rem;cursor:pointer}
+        .fc-auto-badge{line-height:1.4}
+        #fc-services-body tr.fc-auto-kit-start td{border-top:3px solid #bfdbfe}
+        #fc-services-body tr.fc-auto-kit-focus{background:#dbeafe!important}
+        #fc-services-body tr[data-fc-auto-key]{background:#f6faff}
+        .fc-auto-badge{display:block;color:#2563eb;font-size:.65rem;font-weight:700;margin:4px 0 0}
+
         :root {
             /* Identidade Visual FullCharge */
             --primary: #000b18; 
@@ -1775,6 +1808,19 @@
                             <span class="premium-switch-slider"></span>
                         </label>
                     </div>
+                    <div id="fc-auto-config" class="fc-auto-config" hidden>
+                      <div class="fc-auto-config-top">
+                        <div><strong><i class="fa fa-list-check"></i> Materiais de instalação automáticos</strong><p>Ao selecionar uma estação de recarga, a lista de materiais é montada com os preços da planilha enviada. Ajuste a distância em cada estação.</p></div>
+                        <label class="fc-auto-enable"><input type="checkbox" id="fc-auto-enabled" checked onchange="window.fcAutoReconcile()"> Adicionar automaticamente</label>
+                      </div>
+                      <div class="fc-auto-settings">
+                        <label for="fc-auto-markup">Acréscimo sobre os valores unitários da planilha (%)<input id="fc-auto-markup" type="number" min="0" max="300" step="0.1" value="0" onchange="window.fcAutoReconcile({force:true})" oninput="window.fcAutoReconcile({force:true})"></label>
+                        <div class="fc-auto-result"><small>Total estimado dos materiais automáticos</small><strong id="fc-auto-total">R$ 0,00</strong></div>
+                        <button type="button" class="fc-auto-refresh" onclick="window.fcAutoReconcile({force:true,clearExclusions:true})"><i class="fa fa-rotate"></i> Recalcular materiais</button>
+                      </div>
+                      <div id="fc-auto-groups" class="fc-auto-groups" aria-live="polite"></div>
+                      <small class="fc-auto-note" id="fc-auto-info">Equivalências: 22→7,4 kW; 30→40 kW; 60 e 80→82 kW; 150→120 kW. As estações de 7,4, 40, 82 e 120 kW usam as próprias listas. Estimativas comerciais: valide bitolas, proteções, infraestrutura e preços com o responsável técnico antes de enviar.</small>
+                    </div>
                     <div class="aspirador-toggle-card" id="aspirador-toggle-card">
                         <div class="aspirador-toggle-copy">
                             <span class="aspirador-toggle-icon"><i class="fa fa-vacuum" aria-hidden="true"></i><i class="fa fa-wind" aria-hidden="true" style="display:none"></i></span>
@@ -1943,12 +1989,12 @@
                             <tbody id="items-body"></tbody>
                         </table>
                     </div>
-                    <button type="button" class="btn-add-item" id="btn-add-item-venda" onclick="window.addItemRow()">+ Adicionar equipamento</button></div>
+                    <button type="button" class="btn-add-item" id="btn-add-item-venda" onclick="window.addItemRow()">+ Adicionar equipamento</button><button type="button" class="btn-add-item" onclick="window.fcTrocarAbaServicos(true)"><i class="fa fa-screwdriver-wrench"></i> Editar kit de materiais elétricos e serviços</button></div>
                     <div id="fc-service-panel" hidden>
-                      <div class="fc-service-intro"><strong>Instalação de carregador já pertencente ao cliente</strong><p>Orçamento exclusivo para fornecimento de materiais elétricos, execução e instalação. O carregador não está incluso no fornecimento.</p><label class="fc-check"><input type="checkbox" id="fc-customer-charger" checked> Carregador fornecido pelo cliente</label></div>
+                      <div class="fc-service-intro"><strong>Materiais elétricos e serviços de instalação</strong><p>Adicione quantos materiais forem necessários. A lista detalhada fica salva para controle interno; no orçamento e no PDF, os materiais serão reunidos em um único Kit de Material Elétrico para Instalação, com o valor total. Os equipamentos adicionados na outra aba permanecem na proposta.</p><label class="fc-check"><input type="checkbox" id="fc-customer-charger" checked> Carregador fornecido pelo cliente</label></div>
                       <div class="field light-label"><label for="fc-service-scope">Escopo e condições técnicas</label><textarea id="fc-service-scope" placeholder="Ex.: Instalação elétrica do quadro até a vaga; passagem de cabos; montagem das proteções; testes e comissionamento."></textarea></div>
                       <div class="items-table-wrap"><table class="items-table fc-service-table"><thead><tr><th>Tipo</th><th>Descrição do material / serviço</th><th>Un.</th><th>Qtd.</th><th>Preço unitário</th><th>Total</th><th></th></tr></thead><tbody id="fc-services-body"></tbody></table></div>
-                      <button type="button" class="btn-add-item" onclick="window.fcAddServiceRow()">+ Adicionar material ou mão de obra</button>
+                      <div class="form-grid-equal" style="gap:10px"><button type="button" class="btn-add-item" onclick="window.fcAddServiceRow({tipo:'material'},true)"><i class="fa fa-plus"></i> Adicionar material elétrico</button><button type="button" class="btn-add-item" onclick="window.fcAddServiceRow({tipo:'mao'},true)"><i class="fa fa-plus"></i> Adicionar mão de obra / serviço</button></div>
                       <div class="fc-travel-card" id="fc-travel-editor" style="padding:20px;margin:16px 0 20px;border:2px solid #93c5fd;border-radius:12px;background:#eff6ff">
   <h3 style="margin:0 0 7px;color:#001f40;font-size:1rem"><i class="fa fa-truck"></i> Deslocamento da equipe</h3>
   <p style="margin:0 0 15px;color:#475569;font-size:.83rem">Preencha as informações e o valor de deslocamento que serão apresentados na proposta.</p>
@@ -1957,7 +2003,7 @@
     <div class="field light-label"><label for="fc-deslocamento">Valor do deslocamento (R$)</label><input id="fc-deslocamento" type="text" inputmode="decimal" placeholder="Digite o valor, ex.: 250,00" value="" oninput="window.calcularTotal()" onblur="if(this.value.trim())this.value=window.formatBRL(window.moneyToNumber(this.value));window.calcularTotal()"></div>
   </div>
 </div>
-                      <div class="fc-service-summary"><div>Materiais elétricos <strong id="fc-sub-materiais">R$ 0,00</strong></div><div>Mão de obra e serviços <strong id="fc-sub-mao">R$ 0,00</strong></div><div>Deslocamento <strong id="fc-sub-deslocamento">R$ 0,00</strong></div><div class="fc-service-grand">Total de serviços <strong id="fc-sub-total">R$ 0,00</strong></div></div>
+                      <div class="fc-service-summary"><div>Kit de Material Elétrico para Instalação <strong id="fc-sub-materiais">R$ 0,00</strong></div><div>Mão de obra e serviços <strong id="fc-sub-mao">R$ 0,00</strong></div><div>Deslocamento <strong id="fc-sub-deslocamento">R$ 0,00</strong></div><div class="fc-service-grand">Total de serviços <strong id="fc-sub-total">R$ 0,00</strong></div></div>
                     </div>
                     <button type="button" class="btn btn-primary" onclick="window.f_gerar_visual()">Gerar visualização da proposta</button>
                 </div>
@@ -1967,6 +2013,7 @@
                 <div class="no-print toolbar-preview">
                     <button type="button" class="btn btn-secondary" onclick="window.voltarDaPreview()">Voltar</button>
                     <button type="button" class="btn btn-secondary" style="background:#e2e8f0; color:var(--primary);" onclick="window.showScreen('screen-form')">Editar Dados</button>
+                    <button type="button" class="btn btn-secondary" id="btn-duplicar-proposta" style="background:#e2e8f0;color:var(--primary);" onclick="window.duplicarProposta(window._previewPropostaId, true)"><i class="fa fa-copy" aria-hidden="true"></i> Duplicar proposta</button>
                     <button type="button" class="btn btn-primary btn-print" onclick="if (window.ajustarPropostaA4) window.ajustarPropostaA4({ forPrint: true }); window.print()">Imprimir proposta</button>
                     <button type="button" class="btn btn-primary btn-print" onclick="window.baixarPdfProposta()"><i class="fa fa-file-pdf" aria-hidden="true"></i> Baixar PDF com capa</button>
                     <button type="button" class="btn btn-primary" id="btn-gerar-contrato" onclick="window.abrirContratoDaPropostaAtual()"><i class="fa fa-file-signature" aria-hidden="true"></i> Gerar contrato automático</button>
@@ -3056,27 +3103,333 @@ window.fcTrocarAbaServicos = function(servicos){
   document.getElementById('fc-equip-panel').hidden=servicos;
   document.getElementById('fc-tab-services').classList.toggle('active',servicos);
   document.getElementById('fc-tab-equips').classList.toggle('active',!servicos);
+  if(servicos)window.fcAutoReconcile?.();
 };
-window.fcAddServiceRow = function(item={}){
+window.fcAddServiceRow = function(item={},focus=false){
   const tbody=document.getElementById('fc-services-body'); if(!tbody)return;
   const tr=document.createElement('tr');
   tr.innerHTML=`<td><select class="fc-s-type"><option value="material">Material elétrico</option><option value="mao">Mão de obra / serviço</option></select></td><td><input class="fc-s-desc" type="text" placeholder="Ex.: Cabo de cobre 16 mm² / instalação" value="${window.escapeAttr(item.descricao||'')}"></td><td><select class="fc-s-unit"><option>un</option><option>m</option><option>m²</option><option>kit</option><option>h</option><option>serv.</option></select></td><td><input class="fc-s-qty" type="number" min="0" step="0.01" value="${Number(item.quantidade??1)||0}"></td><td><input class="fc-s-price" type="text" inputmode="decimal" placeholder="R$ 0,00" value="${window.escapeAttr(item.preco||'')}"></td><td class="fc-s-total">R$ 0,00</td><td><button type="button" class="btn-icon-remove" aria-label="Remover item" onclick="this.closest('tr').remove();window.calcularTotal()"><i class="fa fa-trash"></i></button></td>`;
+  if(item.kitChave){
+    tr.dataset.fcAutoKey=String(item.kitChave);
+    tr.dataset.fcAutoModelo=String(item.kitModelo||'');
+    tr.dataset.fcAutoCodigo=String(item.codigoMaterial||'');
+    tr.dataset.fcAutoEditado=item.autoEditado?'1':'0';
+    tr.dataset.fcAutoUnit=String(item.kitInstancia||1);
+    tr.dataset.fcAutoStation=String(item.kitEstacao||'');
+    tr.dataset.fcAutoPower=String(item.kitPotencia||'');
+    tr.dataset.fcAutoDistance=String(item.kitDistancia||'');
+    tr.dataset.fcAutoReference=String(item.kitReferencia||'');
+    const tag=document.createElement('small');tag.className='fc-auto-badge';
+    tr.querySelector('.fc-s-desc').parentNode.appendChild(tag);
+    window.fcAutoUpdateRowBadge?.(tr);
+  }
   tr.querySelector('.fc-s-type').value=item.tipo==='mao'?'mao':'material';
   tr.querySelector('.fc-s-unit').value=item.unidade||'un';
   tr.querySelector('.fc-s-price').addEventListener('blur',e=>{e.target.value=window.formatBRL(window.moneyToNumber(e.target.value));window.calcularTotal()});
   tr.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>window.calcularTotal()));
-  tbody.appendChild(tr);window.calcularTotal();
+  tbody.appendChild(tr);window.calcularTotal();if(focus)tr.querySelector('.fc-s-desc').focus();return tr;
 };
-window.fcReadServices=function(){return [...document.querySelectorAll('#fc-services-body tr')].map(tr=>({tipo:tr.querySelector('.fc-s-type').value,descricao:tr.querySelector('.fc-s-desc').value.trim(),unidade:tr.querySelector('.fc-s-unit').value,quantidade:parseFloat(tr.querySelector('.fc-s-qty').value)||0,preco:tr.querySelector('.fc-s-price').value})).filter(x=>x.descricao)};
-window.fcCalculateServices=function(){let mat=0,mao=0;document.querySelectorAll('#fc-services-body tr').forEach(tr=>{const q=parseFloat(tr.querySelector('.fc-s-qty').value)||0,p=window.moneyToNumber(tr.querySelector('.fc-s-price').value),val=q*p;tr.querySelector('.fc-s-total').textContent=window.formatBRL(val);if(tr.querySelector('.fc-s-type').value==='mao')mao+=val;else mat+=val});[['fc-sub-materiais',mat],['fc-sub-mao',mao],['fc-sub-deslocamento',window.moneyToNumber(document.getElementById('fc-deslocamento')?.value||'0')],['fc-sub-total',mat+mao+window.moneyToNumber(document.getElementById('fc-deslocamento')?.value||'0')]].forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.textContent=window.formatBRL(val)});return mat+mao+window.moneyToNumber(document.getElementById('fc-deslocamento')?.value||'0')};
-window.fcLoadServices=function(data={}){const tbody=document.getElementById('fc-services-body');if(!tbody)return;tbody.innerHTML='';document.getElementById('fc-service-scope').value=data.servicosEscopo||'';document.getElementById('fc-deslocamento').value=data.servicosDeslocamento ? window.formatBRL(window.moneyToNumber(data.servicosDeslocamento)) : '';document.getElementById('fc-deslocamento-desc').value=data.servicosDeslocamentoDescricao||'';document.getElementById('fc-customer-charger').checked=data.carregadorDoCliente===undefined?true:!!data.carregadorDoCliente;(data.servicosItens||[]).forEach(item=>window.fcAddServiceRow(item));window.calcularTotal();window.fcTrocarAbaServicos(!!data.propostaDeServicos || (!!(data.servicosItens||[]).length && !(data.items||[]).length))};
-window.fcPreviewServices=function(data){const section=document.getElementById('fc-preview-services');if(!section)return;const rows=data.servicosItens||[];const scope=data.servicosEscopo||'';section.hidden=!data.propostaDeServicos || (rows.length===0&&!scope&&!window.moneyToNumber(data.servicosDeslocamento||'0'));if(section.hidden)return;document.getElementById('fc-preview-client-equip').textContent=data.carregadorDoCliente?'Carregador fornecido pelo cliente — não incluso neste orçamento.':'';document.getElementById('fc-preview-scope').textContent=scope;let m=0,s=0;document.getElementById('fc-preview-services-body').innerHTML=rows.map(x=>{const v=(Number(x.quantidade)||0)*window.moneyToNumber(x.preco);if(x.tipo==='mao')s+=v;else m+=v;return `<tr><td>${window.escapeHtml((x.tipo==='mao'?'Serviço: ':'Material: ')+(x.descricao||''))}</td><td>${window.escapeHtml(String(x.quantidade||0))} ${window.escapeHtml(x.unidade||'un')}</td><td>${x.tipo==='mao'?window.escapeHtml(window.formatBRL(window.moneyToNumber(x.preco))):'R$'}</td><td>${x.tipo==='mao'?window.escapeHtml(window.formatBRL(v)):'Composto no kit'}</td></tr>`}).join('');const desloc=window.moneyToNumber(data.servicosDeslocamento||'0');document.getElementById('fc-preview-service-totals').textContent=`Materiais: ${window.formatBRL(m)}  |  Serviços: ${window.formatBRL(s)}  |  Deslocamento${data.servicosDeslocamentoDescricao ? ' ('+data.servicosDeslocamentoDescricao+')' : ''}: ${window.formatBRL(desloc)}  |  Total: ${window.formatBRL(m+s+desloc)}`};
+window.fcReadServices=function(){return [...document.querySelectorAll('#fc-services-body tr')].map(tr=>({tipo:tr.querySelector('.fc-s-type').value,descricao:tr.querySelector('.fc-s-desc').value.trim(),unidade:tr.querySelector('.fc-s-unit').value,quantidade:parseFloat(tr.querySelector('.fc-s-qty').value)||0,preco:tr.querySelector('.fc-s-price').value,...(tr.dataset.fcAutoKey?{kitChave:tr.dataset.fcAutoKey,kitModelo:tr.dataset.fcAutoModelo||'',codigoMaterial:tr.dataset.fcAutoCodigo||'',autoEditado:tr.dataset.fcAutoEditado==='1',kitInstancia:Number(tr.dataset.fcAutoUnit)||1,kitEstacao:tr.dataset.fcAutoStation||'',kitPotencia:Number(tr.dataset.fcAutoPower)||0,kitDistancia:Number(tr.dataset.fcAutoDistance)||0,kitReferencia:tr.dataset.fcAutoReference||''}:{})})).filter(x=>x.descricao)};
+window.fcServiceLineValue = function(item){
+  return Math.round((Number(item.quantidade)||0)*window.moneyToNumber(item.preco)*100)/100;
+};
+window.fcCalculateServices=function(){
+  let mat=0,mao=0;
+  document.querySelectorAll('#fc-services-body tr').forEach(tr=>{
+    const item={quantidade:parseFloat(tr.querySelector('.fc-s-qty').value)||0,preco:tr.querySelector('.fc-s-price').value};
+    const val=window.fcServiceLineValue(item);
+    tr.querySelector('.fc-s-total').textContent=window.formatBRL(val);
+    if(!tr.querySelector('.fc-s-desc').value.trim())return;
+    if(tr.querySelector('.fc-s-type').value==='mao')mao+=val;else mat+=val;
+  });
+  const desloc=window.moneyToNumber(document.getElementById('fc-deslocamento')?.value||'0');
+  [['fc-sub-materiais',mat],['fc-sub-mao',mao],['fc-sub-deslocamento',desloc],['fc-sub-total',mat+mao+desloc]].forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.textContent=window.formatBRL(val)});
+  return mat+mao+desloc;
+};
+// Kit estimativo integrado: referência é a planilha "MATERIAIS INSTALAÇÃO ESTAÇÃO DE RECARGA.xlsx".
+// Preços unitários da coluna D; totais são sempre quantidade x preço, evitando totais inconsistentes.
+window.FC_INSTALL_KITS = {"7.4":{"fonte":"7,4 kW","metrosBase":20,"natureza":"custo da planilha","itens":[{"codigo":"PRD01211","descricao":"QUADRO SOBREPOR BR9","quantidade":1,"precoUnitario":43.56,"unidade":"un","variavelDistancia":false,"linha":2},{"codigo":"X","descricao":"INTERRUPTOR DR RDWH-A-30-40-2-D62","quantidade":1,"precoUnitario":300,"unidade":"un","variavelDistancia":false,"linha":3},{"codigo":"PRD00376","descricao":"MDW-C40-2","quantidade":1,"precoUnitario":31.7,"unidade":"un","variavelDistancia":false,"linha":4},{"codigo":"PRD00366","descricao":"DPS SPW02-275-20","quantidade":2,"precoUnitario":56.49,"unidade":"un","variavelDistancia":false,"linha":5},{"codigo":"PRD06099","descricao":"CABO CA 6MM AZUL 1KV","quantidade":20,"precoUnitario":3.39,"unidade":"m","variavelDistancia":true,"linha":6},{"codigo":"PRD06242","descricao":"CABO CA 6MM HEPR 1 KV PRETO","quantidade":20,"precoUnitario":3.41,"unidade":"m","variavelDistancia":true,"linha":7},{"codigo":"PRD06498","descricao":"CABO CA 6MM VERDE 1KV","quantidade":20,"precoUnitario":3.37,"unidade":"m","variavelDistancia":true,"linha":8},{"codigo":"PRD00970","descricao":"ELETRODUTO BRANCO 1POL","quantidade":3,"precoUnitario":10.12,"unidade":"un","variavelDistancia":false,"linha":9},{"codigo":"PRD00971","descricao":"CAIXA 6 ENTRADAS BRANCA","quantidade":3,"precoUnitario":4.73,"unidade":"un","variavelDistancia":false,"linha":10},{"codigo":"PRD00973","descricao":"TAMPA CEGA 1POL","quantidade":3,"precoUnitario":2.1,"unidade":"un","variavelDistancia":false,"linha":11},{"codigo":"PRD00972","descricao":"ADAPTADOR BRANCO 1POL","quantidade":9,"precoUnitario":0.68,"unidade":"un","variavelDistancia":false,"linha":12},{"codigo":"PRD00977","descricao":"ABRAÇADEIRA BRANCA 1POL","quantidade":9,"precoUnitario":0.84,"unidade":"un","variavelDistancia":false,"linha":13},{"codigo":"PRD00982","descricao":"LUVA BRANCA 1POL","quantidade":3,"precoUnitario":2.36,"unidade":"un","variavelDistancia":false,"linha":14},{"codigo":"PRD00999","descricao":"TAMPA ACABAMENTO BRANCA 1/2 / 3/4","quantidade":6,"precoUnitario":0.89,"unidade":"un","variavelDistancia":false,"linha":15},{"codigo":"PRD00975","descricao":"JOELHO BRANCO 1POL","quantidade":6,"precoUnitario":3.15,"unidade":"un","variavelDistancia":false,"linha":16},{"codigo":"PRD00818","descricao":"BUCHA 6MM COM ABA","quantidade":12,"precoUnitario":0.03,"unidade":"un","variavelDistancia":false,"linha":17},{"codigo":"PRD01060","descricao":"ARRUELA LENTILHA 1/4 (6,3 X 18 X 1,2)","quantidade":4,"precoUnitario":0.08,"unidade":"un","variavelDistancia":false,"linha":18},{"codigo":"PRD01054","descricao":"ILHOS AMARELO 6MM","quantidade":16,"precoUnitario":0.12,"unidade":"un","variavelDistancia":false,"linha":19},{"codigo":"PRD01057","descricao":"ILHOS AMARELO DUPLO 6MM","quantidade":12,"precoUnitario":0.11,"unidade":"un","variavelDistancia":false,"linha":20},{"codigo":"PRD01011","descricao":"CABO CA 10MM VERDE 1KV","quantidade":20,"precoUnitario":5.99,"unidade":"m","variavelDistancia":true,"linha":21},{"codigo":"PRD01011","descricao":"BARRAMENTO TERRA 12 FUROS","quantidade":1,"precoUnitario":7.02,"unidade":"un","variavelDistancia":false,"linha":22},{"codigo":"PRD00939","descricao":"HASTE DE ATERRAMENTO","quantidade":1,"precoUnitario":25.08,"unidade":"un","variavelDistancia":false,"linha":23},{"codigo":"PRD05452","descricao":"CONECTOR GRAMPO","quantidade":1,"precoUnitario":4.35,"unidade":"un","variavelDistancia":false,"linha":24},{"codigo":"PRD01053","descricao":"ILHOS VERMELHO 10MM","quantidade":4,"precoUnitario":0.22,"unidade":"un","variavelDistancia":false,"linha":25},{"codigo":"PRD02012","descricao":"ILHOS VERMELHO 10MM LONGO","quantidade":1,"precoUnitario":0.25,"unidade":"un","variavelDistancia":false,"linha":26},{"codigo":"PRD01406","descricao":"CAIXA DE INSPEÇÃO 230 X 190 MM","quantidade":1,"precoUnitario":6.28,"unidade":"un","variavelDistancia":false,"linha":27},{"codigo":"PRD01062","descricao":"PARAFUSO PHILIPS 4,2X32 BUCHA 6","quantidade":12,"precoUnitario":0.08,"unidade":"un","variavelDistancia":false,"linha":28},{"codigo":"PRD01215","descricao":"CONECTOR CDP 70","quantidade":2,"precoUnitario":5.53,"unidade":"un","variavelDistancia":false,"linha":29}]},"40":{"fonte":"40 kW","metrosBase":15,"natureza":"valores unitários da planilha","itens":[{"codigo":"PRD05253","descricao":"PAINEL DE COMANDO 400X300","quantidade":1,"precoUnitario":275.136,"unidade":"un","variavelDistancia":false,"linha":2},{"codigo":"PRD00366","descricao":"DPS SPW02-275-20","quantidade":4,"precoUnitario":90.384,"unidade":"un","variavelDistancia":false,"linha":3},{"codigo":"PRD00368","descricao":"MDW-C63-3","quantidade":1,"precoUnitario":49.216,"unidade":"un","variavelDistancia":false,"linha":4},{"codigo":"PRD00852","descricao":"10mm² HEPR (F) - Preto","quantidade":45,"precoUnitario":9.584,"unidade":"m","variavelDistancia":true,"linha":5},{"codigo":"PRD00855","descricao":"10mm² HEPR (N) - Azul","quantidade":15,"precoUnitario":9.584,"unidade":"m","variavelDistancia":true,"linha":6},{"codigo":"PRD00853","descricao":"10mm² HEPR (T) - Verde","quantidade":15,"precoUnitario":9.584,"unidade":"m","variavelDistancia":true,"linha":7},{"codigo":"PRD00939","descricao":"Haste de Aterramento","quantidade":1,"precoUnitario":40.128,"unidade":"un","variavelDistancia":false,"linha":8},{"codigo":"PRD05452","descricao":"Conector Grampo","quantidade":1,"precoUnitario":3.392,"unidade":"un","variavelDistancia":false,"linha":9},{"codigo":"PRD01053","descricao":"Terminal Ilhos 10mm²","quantidade":4,"precoUnitario":0.656,"unidade":"un","variavelDistancia":false,"linha":10},{"codigo":"PRD01406","descricao":"Caixa de Inspeção","quantidade":1,"precoUnitario":10.528,"unidade":"un","variavelDistancia":false,"linha":11},{"codigo":"PRD02012","descricao":"Terminal Ilhos 10mm² Longo","quantidade":1,"precoUnitario":0.4,"unidade":"un","variavelDistancia":false,"linha":12},{"codigo":"PRD02822","descricao":"BARRA ROSCADA","quantidade":1,"precoUnitario":9.44,"unidade":"un","variavelDistancia":false,"linha":13},{"codigo":"PRD06497","descricao":"PORCA SEXTAVADA 3/8","quantidade":8,"precoUnitario":0.704,"unidade":"un","variavelDistancia":false,"linha":14},{"codigo":"PRD01718","descricao":"ARRUELA LISA 3/8","quantidade":8,"precoUnitario":0.176,"unidade":"un","variavelDistancia":false,"linha":15},{"codigo":"PRD01364","descricao":"ELETROCALHA 100X50","quantidade":3,"precoUnitario":71.264,"unidade":"un","variavelDistancia":false,"linha":16},{"codigo":"PRD01455","descricao":"TAMPA PARA ELETROCALHA 100x50","quantidade":3,"precoUnitario":35.84,"unidade":"un","variavelDistancia":false,"linha":17},{"codigo":"PRD01088","descricao":"EMENDA INTERNA ELETROCALHA 100x50","quantidade":3,"precoUnitario":5.04,"unidade":"un","variavelDistancia":false,"linha":18},{"codigo":"PRD01084","descricao":"CURVA HORIZONTAL ELETROCALHA 100x50","quantidade":2,"precoUnitario":18.896,"unidade":"un","variavelDistancia":false,"linha":19},{"codigo":"PRD01089","descricao":"CURVA VERTICAL INTERNA ELETROCALHA 100x50","quantidade":2,"precoUnitario":26.448,"unidade":"un","variavelDistancia":false,"linha":20},{"codigo":"PRD01063","descricao":"PARAFUSO LENTILHA","quantidade":18,"precoUnitario":0.624,"unidade":"un","variavelDistancia":false,"linha":21},{"codigo":"PRD04929","descricao":"PORCA LENTILHA","quantidade":18,"precoUnitario":0.624,"unidade":"un","variavelDistancia":false,"linha":22},{"codigo":"PRD01060","descricao":"ARRUELA LENTILHA","quantidade":18,"precoUnitario":0.128,"unidade":"un","variavelDistancia":false,"linha":23},{"codigo":"PRD01062","descricao":"PARAFUSO PHILIPS 6MM","quantidade":30,"precoUnitario":0.128,"unidade":"un","variavelDistancia":false,"linha":24},{"codigo":"PRD00818","descricao":"BUCHA 6MM","quantidade":30,"precoUnitario":0.048,"unidade":"un","variavelDistancia":false,"linha":25},{"codigo":"PRD01060","descricao":"ARRUELA 1/4","quantidade":4,"precoUnitario":0.128,"unidade":"un","variavelDistancia":false,"linha":26},{"codigo":"PRD00006","descricao":"ABRAÇADEIRA NYLON 20 CM","quantidade":26,"precoUnitario":0.08,"unidade":"un","variavelDistancia":false,"linha":27},{"codigo":"PRD01005","descricao":"Caixa de Papelão","quantidade":1,"precoUnitario":20.064,"unidade":"un","variavelDistancia":false,"linha":28},{"codigo":"n/a","descricao":"Duto Resistente C/ Guia Eletroduto 2 Polegadas 50m","quantidade":1,"precoUnitario":150,"unidade":"un","variavelDistancia":false,"linha":29},{"codigo":"","descricao":"Interruptor Diferencial Dr Tetrapolar Rdwh-a 63a 30ma Weg","quantidade":1,"precoUnitario":500,"unidade":"un","variavelDistancia":false,"linha":30}]},"82":{"fonte":"82 kW","metrosBase":30,"natureza":"valores unitários da planilha","itens":[{"codigo":"PRD05253","descricao":"PAINEL DE COMANDO 400X300","quantidade":1,"precoUnitario":396,"unidade":"un","variavelDistancia":false,"linha":2},{"codigo":"PRD04913","descricao":"DWP250L-150-3","quantidade":1,"precoUnitario":609.678,"unidade":"un","variavelDistancia":false,"linha":3},{"codigo":"PRD00372","descricao":"DPS SPW02-275-20","quantidade":4,"precoUnitario":101.682,"unidade":"un","variavelDistancia":false,"linha":4},{"codigo":"PRD00372","descricao":"MDW-C50-3","quantidade":1,"precoUnitario":120.492,"unidade":"un","variavelDistancia":false,"linha":5},{"codigo":"PRD01848","descricao":"70mm² HEPR (F) - Preto","quantidade":30,"precoUnitario":70.866,"unidade":"m","variavelDistancia":true,"linha":6},{"codigo":"PRD00229","descricao":"70mm² HEPR (F) - Azul","quantidade":10,"precoUnitario":70.866,"unidade":"m","variavelDistancia":true,"linha":7},{"codigo":"PRD00231","descricao":"35mm² HEPR (T) - Verde","quantidade":10,"precoUnitario":35.424,"unidade":"m","variavelDistancia":true,"linha":8},{"codigo":"PRD00939","descricao":"Haste de Aterramento","quantidade":1,"precoUnitario":65.484,"unidade":"un","variavelDistancia":false,"linha":9},{"codigo":"PRD05452","descricao":"Conector Grampo","quantidade":1,"precoUnitario":8.496,"unidade":"un","variavelDistancia":false,"linha":10},{"codigo":"PRD01053","descricao":"Terminal Ilhos 10mm²","quantidade":4,"precoUnitario":0.738,"unidade":"un","variavelDistancia":false,"linha":11},{"codigo":"PRD05538","descricao":"1/2' X 1/8' 97A (5 BARRAS)","quantidade":15,"precoUnitario":3.168,"unidade":"un","variavelDistancia":false,"linha":12},{"codigo":"PRD01406","descricao":"Caixa de Inspeção","quantidade":1,"precoUnitario":11.844,"unidade":"un","variavelDistancia":false,"linha":13},{"codigo":"PRD02012","descricao":"Terminal Ilhos 10mm² Longo","quantidade":1,"precoUnitario":0.45,"unidade":"un","variavelDistancia":false,"linha":14},{"codigo":"PRD02822","descricao":"BARRA ROSCADA","quantidade":1,"precoUnitario":10.62,"unidade":"un","variavelDistancia":false,"linha":15},{"codigo":"PRD06497","descricao":"PORCA SEXTAVADA 3/8","quantidade":8,"precoUnitario":0.792,"unidade":"un","variavelDistancia":false,"linha":16},{"codigo":"PRD01718","descricao":"ARRUELA LISA 3/8","quantidade":8,"precoUnitario":0.198,"unidade":"un","variavelDistancia":false,"linha":17},{"codigo":"PRD01364","descricao":"ELETROCALHA 100X50","quantidade":3,"precoUnitario":80.172,"unidade":"un","variavelDistancia":false,"linha":18},{"codigo":"PRD01455","descricao":"TAMPA PARA ELETROCALHA 100x50","quantidade":3,"precoUnitario":40.32,"unidade":"un","variavelDistancia":false,"linha":19},{"codigo":"PRD01088","descricao":"EMENDA INTERNA ELETROCALHA 100x50","quantidade":3,"precoUnitario":5.67,"unidade":"un","variavelDistancia":false,"linha":20},{"codigo":"PRD01084","descricao":"CURVA HORIZONTAL ELETROCALHA 100x50","quantidade":2,"precoUnitario":21.258,"unidade":"un","variavelDistancia":false,"linha":21},{"codigo":"PRD01089","descricao":"CURVA VERTICAL INTERNA ELETROCALHA 100x50","quantidade":2,"precoUnitario":29.754,"unidade":"un","variavelDistancia":false,"linha":22},{"codigo":"PRD01063","descricao":"PARAFUSO LENTILHA","quantidade":18,"precoUnitario":0.702,"unidade":"un","variavelDistancia":false,"linha":23},{"codigo":"PRD04929","descricao":"PORCA LENTILHA","quantidade":18,"precoUnitario":0.702,"unidade":"un","variavelDistancia":false,"linha":24},{"codigo":"PRD01060","descricao":"ARRUELA LENTILHA","quantidade":18,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":25},{"codigo":"PRD01062","descricao":"PARAFUSO PHILIPS 6MM","quantidade":30,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":26},{"codigo":"PRD00818","descricao":"BUCHA 6MM","quantidade":30,"precoUnitario":0.054,"unidade":"un","variavelDistancia":false,"linha":27},{"codigo":"PRD01060","descricao":"ARRUELA 1/4","quantidade":4,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":28},{"codigo":"PRD00006","descricao":"ABRAÇADEIRA NYLON 20 CM","quantidade":26,"precoUnitario":0.09,"unidade":"un","variavelDistancia":false,"linha":29},{"codigo":"PRD01005","descricao":"Caixa de Papelão","quantidade":1,"precoUnitario":22.572,"unidade":"un","variavelDistancia":false,"linha":30},{"codigo":"n/a","descricao":"Duto Resistente C/ Guia Eletroduto 3 Polegadas 10m","quantidade":1,"precoUnitario":360,"unidade":"un","variavelDistancia":false,"linha":31}]},"82_75":{"fonte":"82 kW - 75 METROS","metrosBase":75,"natureza":"valores unitários da planilha","itens":[{"codigo":"PRD05253","descricao":"PAINEL DE COMANDO 400X300","quantidade":1,"precoUnitario":396,"unidade":"un","variavelDistancia":false,"linha":2},{"codigo":"PRD04913","descricao":"DWP250L-150-3","quantidade":1,"precoUnitario":609.678,"unidade":"un","variavelDistancia":false,"linha":3},{"codigo":"PRD00372","descricao":"DPS SPW02-275-20","quantidade":4,"precoUnitario":101.682,"unidade":"un","variavelDistancia":false,"linha":4},{"codigo":"PRD01825","descricao":"95mm² HEPR (F) - Preto","quantidade":225,"precoUnitario":99.594,"unidade":"m","variavelDistancia":true,"linha":5},{"codigo":"PRD33968","descricao":"70mm² HEPR (F) - Azul","quantidade":75,"precoUnitario":99.594,"unidade":"m","variavelDistancia":true,"linha":6},{"codigo":"PRD01847","descricao":"50mm² HEPR (T) - Verde","quantidade":75,"precoUnitario":57.6,"unidade":"m","variavelDistancia":true,"linha":7},{"codigo":"PRD00939","descricao":"Haste de Aterramento","quantidade":1,"precoUnitario":65.484,"unidade":"un","variavelDistancia":false,"linha":8},{"codigo":"PRD05452","descricao":"Conector Grampo","quantidade":1,"precoUnitario":8.496,"unidade":"un","variavelDistancia":false,"linha":9},{"codigo":"PRD01053","descricao":"Terminal Ilhos 10mm²","quantidade":4,"precoUnitario":0.738,"unidade":"un","variavelDistancia":false,"linha":10},{"codigo":"PRD05538","descricao":"1/2' X 1/8' 97A (5 BARRAS)","quantidade":15,"precoUnitario":3.168,"unidade":"un","variavelDistancia":false,"linha":11},{"codigo":"PRD01406","descricao":"Caixa de Inspeção","quantidade":1,"precoUnitario":11.844,"unidade":"un","variavelDistancia":false,"linha":12},{"codigo":"PRD02012","descricao":"Terminal Ilhos 10mm² Longo","quantidade":1,"precoUnitario":0.45,"unidade":"un","variavelDistancia":false,"linha":13},{"codigo":"PRD02822","descricao":"BARRA ROSCADA","quantidade":1,"precoUnitario":10.62,"unidade":"un","variavelDistancia":false,"linha":14},{"codigo":"PRD06497","descricao":"PORCA SEXTAVADA 3/8","quantidade":8,"precoUnitario":0.792,"unidade":"un","variavelDistancia":false,"linha":15},{"codigo":"PRD01718","descricao":"ARRUELA LISA 3/8","quantidade":8,"precoUnitario":0.198,"unidade":"un","variavelDistancia":false,"linha":16},{"codigo":"PRD01364","descricao":"ELETROCALHA 100X50","quantidade":3,"precoUnitario":80.172,"unidade":"un","variavelDistancia":false,"linha":17},{"codigo":"PRD01455","descricao":"TAMPA PARA ELETROCALHA 100x50","quantidade":3,"precoUnitario":40.32,"unidade":"un","variavelDistancia":false,"linha":18},{"codigo":"PRD01088","descricao":"EMENDA INTERNA ELETROCALHA 100x50","quantidade":3,"precoUnitario":5.67,"unidade":"un","variavelDistancia":false,"linha":19},{"codigo":"PRD01084","descricao":"CURVA HORIZONTAL ELETROCALHA 100x50","quantidade":2,"precoUnitario":21.258,"unidade":"un","variavelDistancia":false,"linha":20},{"codigo":"PRD01089","descricao":"CURVA VERTICAL INTERNA ELETROCALHA 100x50","quantidade":2,"precoUnitario":29.754,"unidade":"un","variavelDistancia":false,"linha":21},{"codigo":"PRD01063","descricao":"PARAFUSO LENTILHA","quantidade":18,"precoUnitario":0.702,"unidade":"un","variavelDistancia":false,"linha":22},{"codigo":"PRD04929","descricao":"PORCA LENTILHA","quantidade":18,"precoUnitario":0.702,"unidade":"un","variavelDistancia":false,"linha":23},{"codigo":"PRD01060","descricao":"ARRUELA LENTILHA","quantidade":18,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":24},{"codigo":"PRD01062","descricao":"PARAFUSO PHILIPS 6MM","quantidade":30,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":25},{"codigo":"PRD00818","descricao":"BUCHA 6MM","quantidade":30,"precoUnitario":0.054,"unidade":"un","variavelDistancia":false,"linha":26},{"codigo":"PRD01060","descricao":"ARRUELA 1/4","quantidade":4,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":27},{"codigo":"PRD00006","descricao":"ABRAÇADEIRA NYLON 20 CM","quantidade":26,"precoUnitario":0.09,"unidade":"un","variavelDistancia":false,"linha":28},{"codigo":"PRD01005","descricao":"Caixa de Papelão","quantidade":1,"precoUnitario":22.572,"unidade":"un","variavelDistancia":false,"linha":29},{"codigo":"n/a","descricao":"Duto Resistente C/ Guia Eletroduto 3 Polegadas 50m","quantidade":1,"precoUnitario":603,"unidade":"un","variavelDistancia":false,"linha":30}]},"120":{"fonte":"120 kW","metrosBase":25,"natureza":"valores unitários da planilha","itens":[{"codigo":"PRD05253","descricao":"PAINEL DE COMANDO 400X300","quantidade":1,"precoUnitario":396,"unidade":"un","variavelDistancia":false,"linha":2},{"codigo":"PRD00366","descricao":"DPS SPW02-275-20","quantidade":4,"precoUnitario":101.682,"unidade":"un","variavelDistancia":false,"linha":3},{"codigo":"PRD04913","descricao":"DWP250L-200-3","quantidade":1,"precoUnitario":810,"unidade":"un","variavelDistancia":false,"linha":4},{"codigo":"PRD01825","descricao":"95mm² HEPR 90 - Preto","quantidade":75,"precoUnitario":99.594,"unidade":"m","variavelDistancia":true,"linha":5},{"codigo":"PRD33968","descricao":"95mm² HEPR 90 - Azul","quantidade":25,"precoUnitario":99.594,"unidade":"m","variavelDistancia":true,"linha":6},{"codigo":"PRD01847","descricao":"50mm² HEPR (T) - Verde","quantidade":25,"precoUnitario":56.52,"unidade":"m","variavelDistancia":true,"linha":7},{"codigo":"PRD00939","descricao":"Haste de Aterramento","quantidade":1,"precoUnitario":65.484,"unidade":"un","variavelDistancia":false,"linha":8},{"codigo":"PRD05452","descricao":"Conector Grampo","quantidade":1,"precoUnitario":8.496,"unidade":"un","variavelDistancia":false,"linha":9},{"codigo":"PRD01053","descricao":"Terminal Ilhos 10mm²","quantidade":4,"precoUnitario":0.738,"unidade":"un","variavelDistancia":false,"linha":10},{"codigo":"PRD05538","descricao":"1/2' X 1/8' 97A (5 BARRAS)","quantidade":15,"precoUnitario":3.168,"unidade":"un","variavelDistancia":false,"linha":11},{"codigo":"PRD01406","descricao":"Caixa de Inspeção","quantidade":1,"precoUnitario":11.844,"unidade":"un","variavelDistancia":false,"linha":12},{"codigo":"PRD02012","descricao":"Terminal Ilhos 10mm² Longo","quantidade":1,"precoUnitario":0.45,"unidade":"un","variavelDistancia":false,"linha":13},{"codigo":"PRD02822","descricao":"BARRA ROSCADA","quantidade":1,"precoUnitario":10.62,"unidade":"un","variavelDistancia":false,"linha":14},{"codigo":"PRD06497","descricao":"PORCA SEXTAVADA 3/8","quantidade":8,"precoUnitario":0.792,"unidade":"un","variavelDistancia":false,"linha":15},{"codigo":"PRD01718","descricao":"ARRUELA LISA 3/8","quantidade":8,"precoUnitario":0.198,"unidade":"un","variavelDistancia":false,"linha":16},{"codigo":"PRD01364","descricao":"ELETROCALHA 100X50","quantidade":3,"precoUnitario":80.172,"unidade":"un","variavelDistancia":false,"linha":17},{"codigo":"PRD01455","descricao":"TAMPA PARA ELETROCALHA 100x50","quantidade":3,"precoUnitario":40.32,"unidade":"un","variavelDistancia":false,"linha":18},{"codigo":"PRD01088","descricao":"EMENDA INTERNA ELETROCALHA 100x50","quantidade":3,"precoUnitario":5.67,"unidade":"un","variavelDistancia":false,"linha":19},{"codigo":"PRD01084","descricao":"CURVA HORIZONTAL ELETROCALHA 100x50","quantidade":2,"precoUnitario":21.258,"unidade":"un","variavelDistancia":false,"linha":20},{"codigo":"PRD01089","descricao":"CURVA VERTICAL INTERNA ELETROCALHA 100x50","quantidade":2,"precoUnitario":29.754,"unidade":"un","variavelDistancia":false,"linha":21},{"codigo":"PRD01063","descricao":"PARAFUSO LENTILHA","quantidade":18,"precoUnitario":0.702,"unidade":"un","variavelDistancia":false,"linha":22},{"codigo":"PRD04929","descricao":"PORCA LENTILHA","quantidade":18,"precoUnitario":0.702,"unidade":"un","variavelDistancia":false,"linha":23},{"codigo":"PRD01060","descricao":"ARRUELA LENTILHA","quantidade":18,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":24},{"codigo":"PRD01062","descricao":"PARAFUSO PHILIPS 6MM","quantidade":30,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":25},{"codigo":"PRD00818","descricao":"BUCHA 6MM","quantidade":30,"precoUnitario":0.054,"unidade":"un","variavelDistancia":false,"linha":26},{"codigo":"PRD01060","descricao":"ARRUELA 1/4","quantidade":4,"precoUnitario":0.144,"unidade":"un","variavelDistancia":false,"linha":27},{"codigo":"PRD00006","descricao":"ABRAÇADEIRA NYLON 20 CM","quantidade":26,"precoUnitario":0.09,"unidade":"un","variavelDistancia":false,"linha":28},{"codigo":"PRD01005","descricao":"Caixa de Papelão","quantidade":1,"precoUnitario":22.572,"unidade":"un","variavelDistancia":false,"linha":29},{"codigo":"n/a","descricao":"Duto Resistente C/ Guia Eletroduto 3 Polegadas 25m","quantidade":1,"precoUnitario":306,"unidade":"un","variavelDistancia":false,"linha":30}]}};
+window.fcAutoExclusions = new Set();
+window.fcAutoSequence=0;
+window.fcAutoPower=function(name){
+  const raw=String(name||'');
+  if(!/(esta[cç][aã]o|carregador|full\s*charge|fullcharge|wallbox|superport|swift|smart|recarga)/i.test(raw))return null;
+  const normal=raw.replace(/,/g,'.');
+  if(/(?:^|[^\d])7\.4\s*k\s*w/i.test(normal))return 7.4;
+  const found=normal.match(/(?:^|[^\d])(22|30|40|60|80|82|120|150)\s*k\s*w\b/i) || normal.match(/(?:DC|AC)(22|30|40|60|80|82|120|150)\b/i);
+  return found?Number(found[1]):null;
+};
+window.fcAutoLooksLikeStation=function(name){return /(esta[cç][aã]o|carregador|wallbox|superport|swift|smart)/i.test(String(name||''));};
+window.fcAutoGetProduct=function(tr){
+  const s=tr.querySelector('.i-g-select');
+  return s?.value==='__outro__'?tr.querySelector('.i-g-outro')?.value||'':s?.value||'';
+};
+window.fcAutoKitFor=function(power,meters){
+  // Equivalências comerciais autorizadas pelo usuário.
+  // A planilha não substitui o dimensionamento elétrico da instalação.
+  const reference={7.4:'7.4',22:'7.4',30:'40',40:'40',60:'82',80:'82',82:'82',120:'120',150:'120'}[power];
+  if(!reference)return null;
+  const id=reference==='82'&&Number(meters)>50?'82_75':reference;
+  return {id,kit:window.FC_INSTALL_KITS[id],equivalente:String(power)!==reference};
+};
+window.fcAutoBuildKit=function(power,meters,count=1,markup=0){
+  const selected=window.fcAutoKitFor(power,meters);if(!selected)return null;
+  const kit=selected.kit,rate=1+Math.max(0,Math.min(Number(markup)||0,300))/100;
+  const n=Math.max(0,Number(count)||0),m=Math.max(.1,Number(meters)||kit.metrosBase);
+  const items=kit.itens.map(part=>{
+    // Somente os comprimentos dos CABOS variam por distância; outros itens mantêm as quantidades da ficha.
+    const q=part.variavelDistancia? Math.ceil(part.quantidade*m/kit.metrosBase*n*100)/100:part.quantidade*n;
+    const unit=Math.round(part.precoUnitario*rate*100)/100;
+    return {tipo:'material',descricao:part.descricao,quantidade:q,unidade:part.unidade,preco:window.formatBRL(unit),codigoMaterial:part.codigo,kitLinha:part.linha,kitModelo:kit.fonte,valorTotal:Math.round(q*unit*100)/100};
+  });
+  return {id:selected.id,fonte:kit.fonte,metrosBase:kit.metrosBase,items,total:items.reduce((a,x)=>a+x.valorTotal,0)};
+};
+window.fcAutoStationDistances=function(tr,qty,defaultMeters){
+  let saved=[];
+  try{saved=JSON.parse(tr.dataset.fcDistances||'[]')}catch(_){saved=[]}
+  if(!Array.isArray(saved))saved=[];
+  const current=[...tr.querySelectorAll('.fc-auto-distance')].map(i=>Number(i.value)||0);
+  return Array.from({length:qty},(_,i)=>Math.max(1,Math.min(10000,current[i]||Number(saved[i])||Number(tr.dataset.fcDistance)||defaultMeters)));
+};
+window.fcAutoEnsureStationRow=function(tr,power,qty){
+  if(!tr.dataset.fcInstUid)tr.dataset.fcInstUid='st'+(++window.fcAutoSequence)+'_'+Date.now().toString(36);
+  let slot=tr.querySelector('.fc-auto-distance-slot');
+  if(!slot){
+    slot=document.createElement('div');slot.className='fc-auto-distance-slot';
+    slot.innerHTML='<div class="fc-auto-distance-list"></div><small class="fc-auto-kit-help"></small>';
+    tr.querySelector('.i-g-select')?.parentNode.appendChild(slot);
+  }
+  const defaultMeters=window.fcAutoKitFor(power)?.kit?.metrosBase||20;
+  const distances=window.fcAutoStationDistances(tr,qty,defaultMeters);
+  const list=slot.querySelector('.fc-auto-distance-list');
+  if(slot.dataset.fcUnitCount!==String(qty)||slot.dataset.fcUnitPower!==String(power)){
+    list.replaceChildren();
+    distances.forEach((distance,index)=>{
+      const label=document.createElement('label');
+      const caption=document.createElement('span');caption.textContent=qty>1?'Estação '+(index+1)+' — distância (m)':'Distância da estação (m)';
+      const input=document.createElement('input');input.className='fc-auto-distance';input.type='number';input.min='1';input.max='10000';input.step='1';
+      input.dataset.fcUnit=String(index+1);input.value=String(distance);
+      label.append(caption,input);list.append(label);
+    });
+    slot.dataset.fcUnitCount=String(qty);
+    slot.dataset.fcUnitPower=String(power);
+  }
+  tr.dataset.fcDistances=JSON.stringify(distances);
+  tr.dataset.fcDistance=String(distances[0]||defaultMeters);
+  return slot;
+};
+window.fcAutoUpdateRowBadge=function(tr){
+  const badge=tr.querySelector('.fc-auto-badge');if(!badge)return;
+  const unit=Number(tr.dataset.fcAutoUnit)||1;
+  badge.textContent='Kit da estação '+unit+' · '+(tr.dataset.fcAutoStation||'Estação de recarga')+
+    (tr.dataset.fcAutoDistance?' · '+tr.dataset.fcAutoDistance+' m':'')+
+    (tr.dataset.fcAutoReference?' · Base '+tr.dataset.fcAutoReference:'')+
+    (tr.dataset.fcAutoCodigo?' · '+tr.dataset.fcAutoCodigo:'');
+};
+window.fcAutoRenderGroups=function(){
+  const target=document.getElementById('fc-auto-groups');if(!target)return;
+  target.replaceChildren();
+  const trEquip=[...document.querySelectorAll('#items-body tr')];
+  const mat=[...document.querySelectorAll('#fc-services-body tr[data-fc-auto-key]')];
+  for(const tr of trEquip){
+    const uid=tr.dataset.fcInstUid||'';
+    if(!uid)continue;
+    const nome=window.fcAutoGetProduct(tr);
+    const count=Math.max(0,Math.floor(Number(tr.querySelector('.i-q')?.value)||0));
+    let ds=[];try{ds=JSON.parse(tr.dataset.fcDistances||'[]')}catch(_){}
+    for(let i=1;i<=count;i++){
+      const key=uid+':u'+i+':';
+      const rows=mat.filter(row=>row.dataset.fcAutoKey.startsWith(key));
+      if(!rows.length)continue;
+      const total=rows.reduce((sum,row)=>sum+(Number(row.querySelector('.fc-s-qty')?.value)||0)*window.moneyToNumber(row.querySelector('.fc-s-price')?.value),0);
+      const card=document.createElement('div');card.className='fc-auto-group';
+      const title=document.createElement('div');title.className='fc-auto-group-title';title.textContent=(count>1?'Estação '+i+' — ':'')+nome;
+      const info=document.createElement('div');info.className='fc-auto-group-info';
+      info.textContent='Cadastro próprio: '+rows.length+' materiais · Distância '+(ds[i-1]||tr.dataset.fcDistance||'?')+' m · Base '+(rows[0]?.dataset.fcAutoReference||'?');
+      const bottom=document.createElement('div');bottom.className='fc-auto-group-bottom';
+      const price=document.createElement('strong');price.textContent=window.formatBRL(total);
+      const btn=document.createElement('button');btn.type='button';btn.textContent='Ver itens';
+      btn.addEventListener('click',()=>{
+        window.fcTrocarAbaServicos(true);
+        const first=document.querySelectorAll('#fc-services-body tr[data-fc-auto-key]');
+        const row=[...first].find(row=>row.dataset.fcAutoKey.startsWith(key));
+        if(row){row.scrollIntoView({block:'center',behavior:'smooth'});row.classList.add('fc-auto-kit-focus');setTimeout(()=>row.classList.remove('fc-auto-kit-focus'),1800)}
+      });
+      bottom.append(price,btn);card.append(title,info,bottom);target.append(card);
+    }
+  }
+};
+window.fcAutoReconcile=function(opts={}){
+  if(window.fcAutoBulkLoad)return;
+  const isInstallation=!!document.getElementById('f-inclui-instalacao')?.checked && !window.isVendaSemEntrega(window.getTipoProposta());
+  const config=document.getElementById('fc-auto-config');if(config)config.hidden=!isInstallation;
+  const enabled=isInstallation && !!document.getElementById('fc-auto-enabled')?.checked;
+  const percent=Math.max(0,Math.min(300,Number(document.getElementById('fc-auto-markup')?.value)||0));
+  const blocked=window.fcAutoExclusions instanceof Set?window.fcAutoExclusions:(window.fcAutoExclusions=new Set());
+  if(opts.clearExclusions)blocked.clear();
+  const desired=new Map();let warnUnsupported=0;const substitutions=new Set();
+  document.querySelectorAll('#items-body tr').forEach(tr=>{
+    const name=window.fcAutoGetProduct(tr);
+    const prod=Object.values(window.produtosCatalogo||{}).find(p=>p.nome===name);
+    const power=window.fcAutoPower(name)|| (prod && window.fcAutoLooksLikeStation(name) ? window.fcAutoPower('Estação '+(prod.fichaTecnica?.potencia||'')) : null);
+    const existingSlot=tr.querySelector('.fc-auto-distance-slot');
+    if(!isInstallation||!name){if(existingSlot)existingSlot.hidden=true;return;}
+    if(power===null){if(existingSlot)existingSlot.hidden=true;if(window.fcAutoLooksLikeStation(name))warnUnsupported++;return;}
+    const count=Math.max(0,Math.floor(Number(tr.querySelector('.i-q')?.value)||0));
+    const slot=window.fcAutoEnsureStationRow(tr,power,count);if(slot)slot.hidden=false;
+    const inputs=[...slot.querySelectorAll('.fc-auto-distance')];
+    const distances=inputs.map(input=>Math.max(1,Math.min(10000,Number(input.value)||window.fcAutoKitFor(power)?.kit?.metrosBase||20)));
+    tr.dataset.fcDistances=JSON.stringify(distances);
+    tr.dataset.fcDistance=String(distances[0]||'');
+    let groupTotal=0;let itemCount=0;const refs=new Set();
+    for(let i=0;i<count;i++){
+      const distance=distances[i];
+      const plan=window.fcAutoBuildKit(power,distance,1,percent);
+      if(!plan)continue;
+      const selectedRef=window.fcAutoKitFor(power,distance);
+      refs.add(plan.fonte);
+      if(selectedRef?.equivalente)substitutions.add(`${String(power).replace('.',',')} kW → ${selectedRef.kit.fonte}`);
+      groupTotal+=plan.total;itemCount+=plan.items.length;
+      if(!enabled)continue;
+      for(const item of plan.items){
+        const key=tr.dataset.fcInstUid+':u'+(i+1)+':'+item.kitLinha;
+        if(blocked.has(key))continue;
+        desired.set(key,{...item,kitChave:key,kitInstancia:i+1,kitEstacao:name,kitPotencia:power,kitDistancia:distance,kitReferencia:plan.fonte});
+      }
+    }
+    if(slot){slot.querySelector('.fc-auto-kit-help').textContent=`${window.fcAutoKitFor(power)?.equivalente?'Referência equivalente':'Base'} ${[...refs].join(' / ')} · ${count} estação(ões) · ${itemCount} itens individuais · ${window.formatBRL(groupTotal)}`;}
+  });
+  const body=document.getElementById('fc-services-body');if(!body)return;
+  const byKey=new Map([...body.querySelectorAll('tr[data-fc-auto-key]')].map(r=>[r.dataset.fcAutoKey,r]));
+  // Compatibilidade com propostas anteriores, nas quais duas estações eram um único cadastro agregado.
+  // Dividir os valores editados sem perdê-los; as novas chaves ficam individuais por estação.
+  for(const [oldKey,original] of [...byKey]){
+    const legacy=oldKey.match(/^(.*):(\d+)$/);
+    if(!legacy||oldKey.includes(':u'))continue;
+    const uid=legacy[1],line=legacy[2];
+    const unitKeys=[...desired.keys()].filter(key=>key.startsWith(uid+':u')&&key.endsWith(':'+line));
+    if(!unitKeys.length)continue;
+    unitKeys.sort((a,b)=>Number(a.match(/:u(\d+):/)?.[1]||0)-Number(b.match(/:u(\d+):/)?.[1]||0));
+    const isEdited=original.dataset.fcAutoEditado==='1';
+    const qTotal=Math.round((Number(original.querySelector('.fc-s-qty')?.value)||0)*100);
+    const savedPrice=original.querySelector('.fc-s-price')?.value||'';
+    unitKeys.forEach((key,i)=>{
+      const desiredItem=desired.get(key);
+      const row=i===0?original:window.fcAddServiceRow(desiredItem);
+      row.dataset.fcAutoKey=key;
+      if(isEdited){
+        row.dataset.fcAutoEditado='1';
+        row.querySelector('.fc-s-qty').value=(Math.floor(qTotal/unitKeys.length)+(i<qTotal%unitKeys.length?1:0))/100;
+        row.querySelector('.fc-s-price').value=savedPrice;
+        row.querySelector('.fc-s-desc').value=original.querySelector('.fc-s-desc').value;
+      }
+      row.dataset.fcAutoModelo=desiredItem.kitModelo||'';
+      row.dataset.fcAutoUnit=String(desiredItem.kitInstancia);
+      row.dataset.fcAutoStation=desiredItem.kitEstacao;
+      row.dataset.fcAutoPower=String(desiredItem.kitPotencia);
+      row.dataset.fcAutoDistance=String(desiredItem.kitDistancia);
+      row.dataset.fcAutoReference=desiredItem.kitReferencia;
+      row.dataset.fcAutoCodigo=desiredItem.codigoMaterial||'';
+      window.fcAutoUpdateRowBadge(row);
+      byKey.set(key,row);
+    });
+    byKey.delete(oldKey);
+  }
+  byKey.forEach((tr,key)=>{if(!desired.has(key)){tr.remove();byKey.delete(key)}});
+  desired.forEach((item,key)=>{
+    let tr=byKey.get(key);
+    if(!tr){tr=window.fcAddServiceRow(item);byKey.set(key,tr);return;}
+    const sameKit=tr.dataset.fcAutoModelo===item.kitModelo;
+    if(!(tr.dataset.fcAutoEditado==='1'&&sameKit&&!opts.force)){
+      tr.querySelector('.fc-s-type').value='material';
+      tr.querySelector('.fc-s-desc').value=item.descricao;
+      tr.querySelector('.fc-s-unit').value=item.unidade;
+      tr.querySelector('.fc-s-qty').value=item.quantidade;
+      tr.querySelector('.fc-s-price').value=item.preco;
+      tr.dataset.fcAutoEditado='0';
+    }
+    tr.dataset.fcAutoModelo=item.kitModelo;
+    tr.dataset.fcAutoCodigo=item.codigoMaterial||'';
+    tr.dataset.fcAutoUnit=String(item.kitInstancia);
+    tr.dataset.fcAutoStation=item.kitEstacao;
+    tr.dataset.fcAutoPower=String(item.kitPotencia);
+    tr.dataset.fcAutoDistance=String(item.kitDistancia);
+    tr.dataset.fcAutoReference=item.kitReferencia;
+    window.fcAutoUpdateRowBadge(tr);
+  });
+  const total=[...body.querySelectorAll('tr[data-fc-auto-key]')].reduce((sum,tr)=>sum+(Number(tr.querySelector('.fc-s-qty')?.value)||0)*window.moneyToNumber(tr.querySelector('.fc-s-price')?.value),0);
+  const out=document.getElementById('fc-auto-total');if(out)out.textContent=window.formatBRL(total);
+  const note=document.getElementById('fc-auto-info');if(note){note.textContent='Fonte: MATERIAIS INSTALAÇÃO ESTAÇÃO DE RECARGA.xlsx. '+(substitutions.size?'Listas equivalentes: '+[...substitutions].join('; ')+'. ':'')+(warnUnsupported?warnUnsupported+' estação(ões) sem lista correspondente; cadastre os materiais manualmente. ':'')+'Materiais são cadastrados separadamente por estação, com preço editável e sem duplicação. Bitolas, proteções e custos dependem do projeto elétrico.';}
+  window.calcularTotal();
+  window.fcAutoRenderGroups();
+};
+// Pega alteração manual antes do botão inline remover a linha. Itens removidos não voltam sem Recalcular.
+document.addEventListener('click',e=>{
+  const btn=e.target.closest?.('#fc-services-body .btn-icon-remove');
+  const row=btn?.closest('tr');
+  if(row?.dataset.fcAutoKey)window.fcAutoExclusions.add(row.dataset.fcAutoKey);
+  const removeEquipment=e.target.closest?.('#items-body .btn-icon-remove');
+  if(removeEquipment)setTimeout(()=>window.fcAutoReconcile(),0);
+  if(row?.dataset.fcAutoKey)setTimeout(()=>window.fcAutoRenderGroups(),0);
+},true);
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.closest?.('#fc-services-body tr[data-fc-auto-key]') && el.matches('.fc-s-desc,.fc-s-unit,.fc-s-qty,.fc-s-price')){el.closest('tr').dataset.fcAutoEditado='1';window.fcAutoRenderGroups?.();}
+  if(el.matches?.('#items-body .i-q,#items-body .i-g-outro,#items-body .fc-auto-distance'))window.fcAutoReconcile();
+});
+document.addEventListener('change',e=>{
+  if(e.target.matches?.('#items-body .i-g-select'))window.fcAutoReconcile();
+  if(e.target.matches?.('#f-inclui-instalacao'))window.fcAutoReconcile();
+  if(e.target.matches?.('#f-tipo-proposta, input[name=tipo-proposta]'))window.fcAutoReconcile();
+});
+
+window.fcLoadServices=function(data={}){
+  const tbody=document.getElementById('fc-services-body'); if(!tbody)return;
+  tbody.innerHTML='';
+  const enabled=document.getElementById('fc-auto-enabled');if(enabled) enabled.checked=data.materiaisAutoAtivos!==false;
+  const markup=document.getElementById('fc-auto-markup');if(markup) markup.value=Number(data.materiaisAcrescimoPct)||0;
+  window.fcAutoExclusions=new Set(Array.isArray(data.materiaisAutoExcluidos)?data.materiaisAutoExcluidos:[]);
+  document.getElementById('fc-service-scope').value=data.servicosEscopo||'';
+  document.getElementById('fc-deslocamento').value=data.servicosDeslocamento ? window.formatBRL(window.moneyToNumber(data.servicosDeslocamento)) : '';
+  document.getElementById('fc-deslocamento-desc').value=data.servicosDeslocamentoDescricao||'';
+  const possuiEquipamentos=(data.items||[]).length>0;
+  document.getElementById('fc-customer-charger').checked=!possuiEquipamentos && (data.carregadorDoCliente===undefined ? true : !!data.carregadorDoCliente);
+  (data.servicosItens||[]).forEach(item=>window.fcAddServiceRow(item));
+  window.calcularTotal();
+  // Abas são apenas para edição e nunca restringem os itens gerados na proposta.
+  window.fcTrocarAbaServicos(!possuiEquipamentos && (!!data.propostaDeServicos || (data.servicosItens||[]).length>0));
+};
+window.fcPreviewServices=function(data){
+  const section=document.getElementById('fc-preview-services');if(!section)return;
+  const rows=(data.servicosItens||[]).filter(x=>String(x.descricao||'').trim());
+  const scope=data.servicosEscopo||'';
+  const desloc=window.moneyToNumber(data.servicosDeslocamento||'0');
+  section.hidden=!rows.length&&!scope&&!desloc;
+  document.getElementById('fc-preview-client-equip').textContent=data.carregadorDoCliente&&!(data.items||[]).length?'Carregador fornecido pelo cliente — não incluso neste orçamento.':'';
+  document.getElementById('fc-preview-scope').textContent=scope;
+  const materiais=rows.filter(x=>x.tipo!=='mao');
+  const servicos=rows.filter(x=>x.tipo==='mao');
+  const m=materiais.reduce((sum,x)=>sum+window.fcServiceLineValue(x),0);
+  const mao=servicos.reduce((sum,x)=>sum+window.fcServiceLineValue(x),0);
+  const esc=window.escapeHtml;
+  const money=v=>esc(window.formatBRL(v));
+  const precoVisivel=window.normTipoProposta ? window.normTipoProposta(data.tipoProposta)!=='comodato' : data.tipoProposta!=='comodato';
+  const linha=(desc,qtd,unit,total)=>`<tr><td>${esc(desc)}</td><td>${esc(qtd)}</td><td>${precoVisivel?money(unit):'—'}</td><td>${precoVisivel?money(total):'—'}</td></tr>`;
+  const html=[];
+  if(materiais.length)html.push(linha('Kit de Material Elétrico para Instalação','1 kit',m,m));
+  servicos.forEach(x=>html.push(linha('Serviço: '+x.descricao,String(x.quantidade||0)+' '+(x.unidade||'un'),window.moneyToNumber(x.preco),window.fcServiceLineValue(x))));
+  if(desloc||data.servicosDeslocamentoDescricao)html.push(linha('Deslocamento'+(data.servicosDeslocamentoDescricao?' — '+data.servicosDeslocamentoDescricao:''),'1 serv.',desloc,desloc));
+  document.getElementById('fc-preview-services-body').innerHTML=html.join('');
+  document.getElementById('fc-preview-service-totals').textContent=precoVisivel&&html.length?'Subtotal de materiais e serviços: '+window.formatBRL(m+mao+desloc):'';
+};
 document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementById('fc-service-scope');if(s)s.addEventListener('input',()=>{});});
 
         window.calcularTotal = function() {
             let totalGeral = 0;
             let totalLinhas = 0;
             document.querySelectorAll('#items-body tr').forEach(tr => {
+                const sel = tr.querySelector('.i-g-select')?.value || '';
+                if (!sel || (sel === GRUPO_OUTRO && !tr.querySelector('.i-g-outro')?.value.trim())) return;
                 totalLinhas += 1;
                 if (tr.querySelector('.i-preco-modo')?.value === 'texto') return;
                 const q = parseFloat(tr.querySelector('.i-q').value) || 0;
@@ -4689,7 +5042,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                     : `Para ${data.cli || 'este pedido'}, a FullCharge reúne equipamentos, preparação, expedição e suporte em uma jornada de entrega organizada.`));
             window.aplicarProcessoNaProposta(incluiInstalacao, tipo);
             // Página 2 específica para a prestação de serviços de instalação.
-            const propostaServico = !!data.propostaDeServicos || (!!(data.servicosItens || []).length && !(data.items || []).length);
+            const propostaServico = !(data.items || []).length && (!!data.propostaDeServicos || !!(data.servicosItens || []).length);
             const paginaValor = document.querySelector('.proposal-value-page');
             if (paginaValor) paginaValor.classList.toggle('fc-page-servico', propostaServico);
             if (propostaServico) {
@@ -4704,7 +5057,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                 const labels = document.querySelectorAll('.proposal-value-page .value-summary-label');
                 if (labels[1]) labels[1].textContent = 'Materiais elétricos';
                 if (labels[2]) labels[2].textContent = 'Itens de mão de obra';
-                setServico('p-resumo-equipamentos', `${materiais.length} ${materiais.length === 1 ? 'item' : 'itens'}`);
+                setServico('p-resumo-equipamentos', materiais.length ? '1 kit' : '0 kits');
                 setServico('p-resumo-potencia', `${maoObra.length} ${maoObra.length === 1 ? 'serviço' : 'serviços'}`);
                 setServico('p-resumo-prazo-label', 'Prazo de execução');
                 setServico('p-resumo-implantacao', data.implantacao || 'A confirmar');
@@ -4720,7 +5073,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                 const grid = document.getElementById('journey-grid');
                 if (grid) grid.innerHTML = etapas.map(([n,t,d]) => `<div class="journey-step"><span class="journey-index">${n}</span><strong>${t}</strong><span>${d}</span></div>`).join('');
                 const entregas = [
-                    'Materiais elétricos e quantidades discriminados na proposta, quando contratados.',
+                    'Kit de materiais elétricos incluído conforme o escopo contratado, quando previsto na proposta.',
                     'Mão de obra de instalação e adequações expressamente incluídas no escopo.',
                     'Conexões, verificações e testes conforme o serviço contratado e condições técnicas do local.',
                     data.carregadorDoCliente ? 'O carregador é fornecido pelo cliente; sua aquisição não está incluída no valor.' : 'Equipamentos somente quando expressamente relacionados no orçamento.'
@@ -4748,7 +5101,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
             const pInvestorSection = document.getElementById('p-investor-section');
             const pComodatoSection = document.getElementById('p-comodato-section');
             const itemsPreview = data.items || [];
-            if (pItemsWrap) pItemsWrap.hidden = !!data.propostaDeServicos || itemsPreview.length === 0;
+            if (pItemsWrap) pItemsWrap.hidden = itemsPreview.length === 0;
             if (pInvestorSection) pInvestorSection.hidden = !isInvestidor;
             if (pComodatoSection) pComodatoSection.hidden = !isComodato;
 
@@ -5207,6 +5560,8 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
             if (btnApr) btnApr.hidden = !(isAdmin && st !== 'aprovado');
             if (btnRet) btnRet.hidden = !(isAdmin && st === 'aprovado');
 
+            const btnDup = document.getElementById('btn-duplicar-proposta');
+            if (btnDup) btnDup.hidden = !window.fcPodeDuplicarProposta();
             const btnExc = document.getElementById('btn-excluir-proposta');
             if (btnExc) btnExc.hidden = !isAdmin;
 
@@ -5957,13 +6312,16 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
             window.calcularTotal();
         }
 
-        window.addItemRow = function(q = 1, g = '', d = '', p = '', destino = '1', variante = '', modoPreco = 'moeda') {
+        window.addItemRow = function(q = 1, g = '', d = '', p = '', destino = '1', variante = '', modoPreco = 'moeda', instUid = '', distanciaInstalacao = '', distanciasInstalacao = []) {
             const tbody = document.getElementById('items-body');
             if(!tbody) return;
             const displayStyle = window.getTipoProposta() === 'comodato' ? 'display:none;' : '';
             const multiDelivery = !!document.getElementById('f-multi-delivery')?.checked;
 
             const tr = tbody.insertRow();
+            if(instUid)tr.dataset.fcInstUid=String(instUid);
+            if(distanciaInstalacao)tr.dataset.fcDistance=String(distanciaInstalacao);
+            if(Array.isArray(distanciasInstalacao)&&distanciasInstalacao.length)tr.dataset.fcDistances=JSON.stringify(distanciasInstalacao);
             tr.innerHTML = `<td><input type="number" class="i-q" value="${window.escapeAttr(q)}" style="width:64px; text-align:center;" oninput="window.calcularTotal()"></td>
                 <td><select class="i-g-select" onchange="window.toggleGrupoOutro(this)">${window.getGrupoSelectInnerHtml()}</select>
                     <input type="text" class="i-g-outro" style="display:none;margin-top:5px" placeholder="Qual equipamento?">
@@ -6014,16 +6372,19 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
             destinationSelect.disabled = !multiDelivery;
             window.refreshItemDestinationOptions();
             window.calcularTotal();
+            window.fcAutoReconcile();
         }
 
         window.f_gerar_visual = async function() {
+            window.fcAutoReconcile();
             // Captura os itens de serviços no escopo correto da geração.
+            const semDescricao = Array.from(document.querySelectorAll('#fc-services-body tr')).find(tr => !tr.querySelector('.fc-s-desc').value.trim() && window.moneyToNumber(tr.querySelector('.fc-s-price').value)!==0);
+            if (semDescricao) { window.fcTrocarAbaServicos(true); alert('Informe a descrição do material ou serviço antes de gerar a proposta.'); semDescricao.querySelector('.fc-s-desc').focus(); return; }
             const fcServiceItems = window.fcReadServices();
             const fcServiceScope = document.getElementById('fc-service-scope')?.value || '';
             const fcServiceTravel = document.getElementById('fc-deslocamento')?.value || 'R$ 0,00';
             const fcServiceTravelDescription = document.getElementById('fc-deslocamento-desc')?.value.trim() || '';
             const fcCustomerCharger = !!document.getElementById('fc-customer-charger')?.checked;
-            const fcServiceMode = !!window.fcAbaServicosSelecionada;
             const tipoProposta = window.getTipoProposta();
             const isInvestidor = tipoProposta === 'investidor';
             const isComodato = tipoProposta === 'comodato';
@@ -6031,15 +6392,19 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
             window.calcularTotal();
             if (isInvestidor) window.calcularInvestimento();
 
-            const items = (fcServiceMode ? [] : Array.from(document.querySelectorAll('#items-body tr'))).map(tr => ({
+            const items = Array.from(document.querySelectorAll('#items-body tr')).map(tr => ({
                 q: tr.querySelector('.i-q').value,
                 g: tr.querySelector('.i-g-select').value === GRUPO_OUTRO ? tr.querySelector('.i-g-outro').value : tr.querySelector('.i-g-select').value,
                 d: tr.querySelector('.i-d').value,
                 p: isComodato ? '' : tr.querySelector('.i-p').value,
                 modoPreco: tr.querySelector('.i-preco-modo')?.value || 'moeda',
                 variante: tr.querySelector('.i-variante')?.value || '',
-                destino: tr.querySelector('.i-destino')?.value || '1'
-            }));
+                destino: tr.querySelector('.i-destino')?.value || '1',
+                instUid: tr.dataset.fcInstUid || '',
+                distanciaInstalacao: tr.dataset.fcDistance || '',
+                distanciasInstalacao: (()=>{try{return JSON.parse(tr.dataset.fcDistances||'[]')}catch(_){return []}})()
+            })).filter(item => String(item.g || '').trim());
+            const fcServiceMode = items.length === 0 && (fcServiceItems.length > 0 || !!fcServiceScope.trim() || window.moneyToNumber(fcServiceTravel) !== 0 || !!window.fcAbaServicosSelecionada);
             const multiDelivery = !!document.getElementById('f-multi-delivery')?.checked;
             if (multiDelivery) {
                 const requiredSecond = [
@@ -6170,7 +6535,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                 whatsapp: document.getElementById('f-whatsapp')?.value || '',
                 obs: observacoesProposta,
                 data: new Date().toLocaleDateString('pt-BR'),
-                items, servicosItens: fcServiceItems, servicosEscopo: fcServiceScope, servicosDeslocamento: fcServiceTravel, servicosDeslocamentoDescricao: fcServiceTravelDescription, carregadorDoCliente: fcCustomerCharger, propostaDeServicos: fcServiceMode, propostaStatus: window.normProposalStatus(window.todasPropostas?.[document.getElementById('f-id').value]?.propostaStatus || 'pendente')
+                items, servicosItens: fcServiceItems, materiaisAutoAtivos: !!document.getElementById('fc-auto-enabled')?.checked, materiaisAcrescimoPct: Number(document.getElementById('fc-auto-markup')?.value)||0, materiaisAutoExcluidos: [...window.fcAutoExclusions], servicosEscopo: fcServiceScope, servicosDeslocamento: fcServiceTravel, servicosDeslocamentoDescricao: fcServiceTravelDescription, carregadorDoCliente: fcServiceMode && fcCustomerCharger, propostaDeServicos: fcServiceMode, propostaStatus: window.normProposalStatus(window.todasPropostas?.[document.getElementById('f-id').value]?.propostaStatus || 'pendente')
             };
 
             try {
@@ -6183,6 +6548,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                 alert('AVISO DE SISTEMA:\n\nA proposta foi gerada para impressão, mas NÃO FOI SALVA NA NUVEM. Fiz um backup local temporário no navegador.\n\n' + window.alertaFirebase('salvar proposta ' + (data.id || ''), e));
             }
 
+            window._previewOrigin = 'form';
             window.fillPreviewFromData(data);
             window.showScreen('screen-preview');
         }
@@ -6234,6 +6600,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                         <td><span class="status-badge status-${window.normProposalStatus(p.propostaStatus)}">${window.normProposalStatus(p.propostaStatus)}</span></td>
                         <td><div class="history-actions">
                             <button class="btn-table btn-table--muted" onclick="window.reabrir('${p.id}')">Editar</button>
+                            ${window.fcPodeDuplicarProposta() ? `<button type="button" class="btn-table btn-table--muted" onclick="window.duplicarProposta('${p.id}')"><i class="fa fa-copy" aria-hidden="true"></i> Duplicar</button>` : ''}
                             <button class="btn-table" onclick="window.abrirGerenciar('${p.id}', '${type}')">Gerenciar</button>
                             ${window.isTipoVendaContrato(p.tipoProposta) ? `<button class="btn-table btn-table--contract" onclick="window.abrirContrato('${p.id}', '${type}')"><i class="fa fa-file-signature"></i> Contrato</button>` : ''}
                             ${isAdmin && window.normProposalStatus(p.propostaStatus) === 'pendente' ? `<button class="btn-table btn-table--success" onclick="window.f_quick_status('${p.id}', 'aprovado')">Aprovar</button>` : ''}
@@ -6293,12 +6660,45 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
             document.body.removeChild(link);
         }
 
-        window.reabrir = function(id) {
+        window.fcPodeDuplicarProposta = function() {
             try {
-                let p = window.todasPropostas && window.todasPropostas[id];
+                const perms = JSON.parse(localStorage.getItem('fc_perms') || 'null');
+                return window.fcCanOpenScreen('screen-form', perms) && !!document.getElementById('f-id');
+            } catch (_) { return false; }
+        };
+
+        window.fcNovoIdDuplicado = function() {
+            let id;
+            do {
+                const bytes = new Uint8Array(8);
+                window.crypto.getRandomValues(bytes);
+                id = 'FC-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+            } while (window.todasPropostas?.[id] || window._previewPropostaId === id || document.getElementById('f-id')?.value === id);
+            return id;
+        };
+
+        window.duplicarProposta = function(id, daPreview = false) {
+            if (!window.fcPodeDuplicarProposta()) return alert('Você não tem permissão para criar propostas.');
+            const original = daPreview && String(window._previewData?.id) === String(id)
+                ? window._previewData : window.todasPropostas?.[id];
+            if (!original) return alert('Proposta não encontrada para duplicar.');
+            const copia = JSON.parse(JSON.stringify(original));
+            copia.id = window.fcNovoIdDuplicado();
+            copia.propostaStatus = 'pendente';
+            copia.data = new Date().toLocaleDateString('pt-BR');
+            if (window.reabrir(id, copia) !== true) return;
+            window._previewOrigin = 'form';
+            window._previewPropostaId = null;
+            window._previewData = null;
+            document.getElementById('form-title-proposta').textContent = 'Duplicar proposta — nova proposta';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.reabrir = function(id, dadosCopia = null) {
+            try {
+                let p = dadosCopia || (window.todasPropostas && window.todasPropostas[id]);
                 if (!p) return alert("Proposta não encontrada no histórico local.");
                 
-                document.getElementById('f-id').value = p.id;
                 document.getElementById('f-cli').value = p.cli;
                 document.getElementById('f-cnpj').value = p.cnpj;
                 document.getElementById('f-end').value = p.end;
@@ -6359,8 +6759,12 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                     document.getElementById('f-comodato-lucro-pct').value = pct > 0 ? pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '';
                 }
 
-                window.fcLoadServices(p);
-                (p.items || []).forEach(i => window.addItemRow(i.q, i.g, i.d, i.p, i.destino || '1', i.variante || i.v || '', i.modoPreco || 'moeda'));
+                window.fcAutoBulkLoad=true;
+                try {
+                    window.fcLoadServices(p);
+                    (p.items || []).forEach(i => window.addItemRow(i.q, i.g, i.d, i.p, i.destino || '1', i.variante || i.v || '', i.modoPreco || 'moeda', i.instUid || '', i.distanciaInstalacao || '', i.distanciasInstalacao || []));
+                } finally {window.fcAutoBulkLoad=false;}
+                window.fcAutoReconcile();
                 window.toggleMultiDeliveryUI(false);
                 window.calcularTotal();
 
@@ -6370,9 +6774,12 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementByI
                     window.calcularInvestimento();
                 }
                 
+                document.getElementById('f-id').value = p.id;
                 window.showScreen('screen-form');
+                return true;
             } catch(e) {
                 alert("Erro ao carregar dados da proposta.");
+                return false;
             }
         }
 
